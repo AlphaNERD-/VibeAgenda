@@ -1,0 +1,17 @@
+<resources>
+    <dimen name="add_bottom">8dp</dimen>
+    <!-- With 10dp vertical padding, a 6dp inset clears the 24dp corners. -->
+    <style name="AgendaPanel">
+        <item name="android:paddingTop">10dp</item>
+        <item name="android:paddingBottom">10dp</item>
+        <item name="android:paddingLeft">6dp</item>
+        <item name="android:paddingRight">6dp</item>
+    </style>
+    <style name="AgendaText">
+        <item name="android:layout_width">match_parent</item>
+        <item name="android:layout_height">wrap_content</item>
+        <item name="android:adjustViewBounds">true</item>
+        <item name="android:scaleType">fitStart</item>
+        <item name="android:importantForAccessibility">no</item>
+    </style>
+</resources>

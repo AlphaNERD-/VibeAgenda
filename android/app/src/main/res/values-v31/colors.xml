@@ -1,0 +1,12 @@
+<resources>
+ <color name="you_light_surface">@android:color/system_neutral1_10</color>
+ <color name="you_light_ink">@android:color/system_neutral1_900</color>
+ <color name="you_light_accent">@android:color/system_accent1_600</color>
+ <color name="you_light_group">@android:color/system_accent2_100</color>
+ <color name="you_light_on_accent">@android:color/system_accent1_0</color>
+ <color name="you_dark_surface">@android:color/system_neutral1_900</color>
+ <color name="you_dark_ink">@android:color/system_neutral1_100</color>
+ <color name="you_dark_accent">@android:color/system_accent1_200</color>
+ <color name="you_dark_group">@android:color/system_accent2_700</color>
+ <color name="you_dark_on_accent">@android:color/system_accent1_800</color>
+</resources>

@@ -1,0 +1,7 @@
+<resources>
+    <dimen name="add_bottom">12dp</dimen>
+    <style name="AgendaPanel">
+        <item name="android:outlineProvider">background</item>
+        <item name="android:clipToOutline">true</item>
+    </style>
+</resources>
