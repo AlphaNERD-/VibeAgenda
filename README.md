@@ -1,17 +1,10 @@
-# ai_agenda_widget
+# VibeAgenda
+### Description
+It's basically what it says on the tin. A purely vibecoded project that shows upcoming events in the app. Choose the calendars you wish to see events from and set how many days you wish to see events in advance. VibeAgenda allows you to set different calendars, days as well as light/dark mode settings and Material You color scheming for the app itself and the widgets. These settings can be imported and exported as well. It follows the Material 3 Expressive design language.
 
-A new Flutter project.
+The project has been coded by ChatGPT Astra 6.3 and written in Dart and Flutter. The only human-made things in here are the instructions given to ChatGPT, this README as well as this quickly designed app icon:
 
-## Getting Started
+<img width="96" height="96" alt="ic_launcher" src="https://github.com/user-attachments/assets/0bad0a9e-c501-4e6b-8186-142c94aea6b1" />
 
-This project is a starting point for a Flutter application.
-
-A few resources to get you started if this is your first Flutter project:
-
-- [Learn Flutter](https://docs.flutter.dev/get-started/learn-flutter)
-- [Write your first Flutter app](https://docs.flutter.dev/get-started/codelab)
-- [Flutter learning resources](https://docs.flutter.dev/reference/learning-resources)
-
-For help getting started with Flutter development, view the
-[online documentation](https://docs.flutter.dev/), which offers tutorials,
-samples, guidance on mobile development, and a full API reference.
+### Build
+Since this project is small in scope and has not outside dependencies, all you need to do to build it is to follow the Flutter SDK setup instructions by Google or let your preferred LLM handle it.
