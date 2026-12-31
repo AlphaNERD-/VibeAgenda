@@ -27,15 +27,16 @@ internal enum class WidgetTheme(
     YOU_DARK(R.drawable.you_panel_dark, R.drawable.you_add_background_dark, R.drawable.you_plus_dark,
         R.color.you_dark_surface, R.color.you_dark_group, R.color.you_dark_accent, R.color.you_dark_ink);
 
-    fun styleRow(context: Context, views: RemoteViews, row: Row) {
+    fun styleRow(context: Context, views: RemoteViews, row: Row, nativeText: Boolean) {
         // Keep resource IDs intact so the launcher can resolve night mode at inflation.
         fun color(id: Int, method: String, resource: Int) {
             if (Build.VERSION.SDK_INT >= 31) views.setColor(id, method, resource)
             else views.setInt(id, method, context.getColor(resource))
         }
-        color(R.id.range, "setColorFilter", ink)
-        color(R.id.title, "setColorFilter", if (row.time.isEmpty()) accent else ink)
-        color(R.id.time, "setColorFilter", accent)
+        val method = if (nativeText) "setTextColor" else "setColorFilter"
+        color(R.id.range, method, ink)
+        color(R.id.title, method, if (row.time.isEmpty()) accent else ink)
+        color(R.id.time, method, accent)
     }
 }
 

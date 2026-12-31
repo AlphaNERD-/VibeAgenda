@@ -1,0 +1,29 @@
+<FrameLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    android:id="@+id/line" android:layout_width="match_parent" android:layout_height="wrap_content"
+    android:paddingLeft="8dp" android:paddingRight="8dp" android:paddingBottom="2dp">
+    <LinearLayout android:id="@+id/stripe" android:orientation="vertical"
+        android:layout_width="23dp" android:layout_height="match_parent">
+        <ImageView android:id="@+id/edge_top" android:layout_width="23dp"
+            android:layout_height="18dp" android:scaleType="fitXY"/>
+        <TextView android:id="@+id/edge_center" android:layout_width="5dp"
+            android:layout_height="0dp" android:layout_weight="1"/>
+        <ImageView android:id="@+id/edge_bottom" android:layout_width="23dp"
+            android:layout_height="18dp" android:scaleType="fitXY" android:scaleY="-1"/>
+    </LinearLayout>
+    <LinearLayout android:id="@+id/segment" android:layout_width="match_parent"
+        android:layout_height="wrap_content" android:gravity="center_vertical"
+        android:layout_marginLeft="5dp" android:minHeight="44dp" android:paddingRight="10dp">
+        <LinearLayout android:id="@+id/details" android:orientation="vertical"
+            android:layout_marginLeft="11dp" android:layout_marginTop="10dp" android:layout_marginBottom="10dp"
+            android:layout_width="0dp" android:layout_weight="1" android:layout_height="wrap_content">
+            <TextView android:id="@+id/time" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textSize="12sp"
+                android:fontFamily="sans-serif-medium"/>
+            <TextView android:id="@+id/title" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textSize="16sp"
+                android:fontFamily="sans-serif-medium"/>
+            <TextView android:id="@+id/range" android:layout_width="match_parent"
+                android:layout_height="wrap_content" android:textSize="14sp" android:alpha="0.82"/>
+        </LinearLayout>
+    </LinearLayout>
+</FrameLayout>

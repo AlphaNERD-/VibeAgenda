@@ -3,6 +3,8 @@ package com.example.ai_agenda_widget
 import android.content.Context
 import android.graphics.Bitmap
 import android.graphics.Canvas
+import android.graphics.drawable.Icon
+import java.io.ByteArrayOutputStream
 import android.graphics.Paint
 import android.graphics.Typeface
 import android.os.Build
@@ -17,7 +19,7 @@ import kotlin.math.roundToInt
 // The launcher inflates RemoteViews in its own process. Draw the glyphs here
 // and let the launcher tint their alpha masks using the current widget theme.
 internal class WidgetText(context: Context, private val widthDp: Float) {
-    private val metrics = context.resources.displayMetrics
+    private val metrics = android.util.DisplayMetrics().apply { setTo(context.resources.displayMetrics) }
     private val regular: Typeface
     private val semibold: Typeface
 
@@ -39,35 +41,45 @@ internal class WidgetText(context: Context, private val widthDp: Float) {
         fun px(dp: Int) = (dp * metrics.density).roundToInt()
         val panel = if (Build.VERSION.SDK_INT < 31) 2 * px(6) else 0
         val inset = panel + 2 * px(8) + px(5) + px(11) + px(10)
-        val width = ((widthDp * metrics.density).roundToInt() - inset - px(reserveDp))
-            .coerceAtLeast(1)
-        views.setViewPadding(R.id.details, 0, 0, px(reserveDp), 0)
+        val width = ((widthDp * metrics.density).roundToInt() - inset).coerceAtLeast(1)
+        val wrapWidth = (width - px(reserveDp)).coerceAtLeast(1)
         views.setContentDescription(R.id.line,
             listOf(row.time, row.title, row.range).filter { it.isNotBlank() }.joinToString(", "))
-        views.setImageViewBitmap(R.id.title, render(row.title, 16, semibold, width))
-        if (row.time.isNotEmpty()) {
-            views.setImageViewBitmap(R.id.time, render(row.time, 12, semibold, width))
+
+        // Bind all three slots on every reuse, including absent fields.
+        fun field(id: Int, label: String, sp: Int, face: Typeface) {
+            val icon = if (label.isEmpty()) null else render(label, sp, face, width, wrapWidth)
+            views.setImageViewIcon(id, icon)
+            views.setViewVisibility(id, if (icon == null) View.GONE else View.VISIBLE)
         }
-        views.setViewVisibility(R.id.range, if (row.range.isEmpty()) View.GONE else View.VISIBLE)
-        if (row.range.isNotEmpty()) {
-            views.setImageViewBitmap(R.id.range, render(row.range, 14, regular, width))
-        }
+        field(R.id.title, row.title, 16, semibold)
+        field(R.id.time, row.time, 12, semibold)
+        field(R.id.range, row.range, 14, regular)
     }
 
-    private fun render(text: String, sp: Int, font: Typeface, width: Int): Bitmap {
+    private fun render(text: String, sp: Int, font: Typeface, width: Int, wrapWidth: Int): Icon {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = font
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp.toFloat(), metrics)
         }
         // Use the entire content width so short labels keep their natural size.
-        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, width)
+        val layout = StaticLayout.Builder.obtain(text, 0, text.length, paint, wrapWidth)
             .setMaxLines((1024 / paint.fontSpacing).toInt().coerceAtLeast(1))
             .setEllipsize(android.text.TextUtils.TruncateAt.END)
             .setIncludePad(true)
             .setBreakStrategy(Layout.BREAK_STRATEGY_SIMPLE)
             .build()
-        return Bitmap.createBitmap(metrics, width, layout.height, Bitmap.Config.ALPHA_8).also {
-            layout.draw(Canvas(it))
+        // A data icon carries its own pixels across process boundaries instead
+        // of referring to an index in the shared RemoteViews bitmap cache.
+        val bitmap = Bitmap.createBitmap(width, layout.height, Bitmap.Config.ARGB_8888)
+        return try {
+            layout.draw(Canvas(bitmap))
+            val output = ByteArrayOutputStream()
+            check(bitmap.compress(Bitmap.CompressFormat.PNG, 100, output))
+            val bytes = output.toByteArray()
+            Icon.createWithData(bytes, 0, bytes.size)
+        } finally {
+            bitmap.recycle()
         }
     }
 

@@ -58,3 +58,7 @@ internal fun agendaRows(events: List<Map<String, Any>>, days: Int,
     }
     if (isEmpty()) add(Row("Keine anstehenden Termine"))
 }
+
+// Android can stop collecting RemoteViews once their combined parcel is full.
+// Switch the whole list together so typography stays consistent while scrolling.
+internal fun List<Row>.needsCompactText(): Boolean = size > 40

@@ -142,6 +142,13 @@ internal fun updateAgenda(app: Context, id: Int) {
     val writable = app.canAddEvent(id)
     fun layout(width: Float) = agendaLayout(app, id, palette, writable, width)
 
+    // A native text layout wraps in the host and needs only one adapter for
+    // all sizes. Avoid splitting Android's collection budget across variants.
+    if (android.os.Build.VERSION.SDK_INT >= 35 && app.loadRows(id).needsCompactText()) {
+        manager.updateAppWidget(id, layout(0f))
+        return
+    }
+
     // The launcher selects the matching layout, including after a rotation.
     if (android.os.Build.VERSION.SDK_INT >= 31) {
         val sizes = options.getParcelableArrayList<android.util.SizeF>(
@@ -192,8 +199,8 @@ private fun agendaLayout(app: Context, id: Int, palette: WidgetTheme,
     return views
 }
 
-private fun Context.entry(row: Row, palette: WidgetTheme, text: WidgetText, besideButton: Boolean): RemoteViews {
-    return RemoteViews(packageName, R.layout.entry).apply {
+private fun Context.entry(row: Row, palette: WidgetTheme, text: WidgetText?, besideButton: Boolean): RemoteViews {
+    return RemoteViews(packageName, if (text == null) R.layout.entry_text else R.layout.entry).apply {
         val background = if (row.occurrence == null) 0 else when (row.position) {
             Position.SINGLE -> R.drawable.segment_single
             Position.FIRST -> R.drawable.segment_first
@@ -202,7 +209,16 @@ private fun Context.entry(row: Row, palette: WidgetTheme, text: WidgetText, besi
         }
         setInt(R.id.segment, "setBackgroundResource", background)
         val reserve = if (besideButton && android.os.Build.VERSION.SDK_INT >= 31) 60 else 0
-        text.bind(this, row, reserve)
+        if (text == null) {
+            setViewPadding(R.id.details, 0, 0, (reserve * resources.displayMetrics.density).toInt(), 0)
+            setTextViewText(R.id.title, row.title)
+            setTextViewText(R.id.time, row.time)
+            setTextViewText(R.id.range, row.range)
+            setViewVisibility(R.id.time, if (row.time.isEmpty()) View.GONE else View.VISIBLE)
+            setViewVisibility(R.id.range, if (row.range.isEmpty()) View.GONE else View.VISIBLE)
+        } else {
+            text.bind(this, row, reserve)
+        }
         setOnClickFillInIntent(R.id.line, Intent().apply {
             row.occurrence?.let {
                 putExtra("eventId", it.id)
@@ -220,9 +236,8 @@ private fun Context.entry(row: Row, palette: WidgetTheme, text: WidgetText, besi
             setInt(R.id.edge_bottom, "setColorFilter", row.color)
             setInt(R.id.edge_center, "setBackgroundColor", row.color)
         }
-        palette.styleRow(this@entry, this, row)
-        for (id in listOf(R.id.time,R.id.stripe))
-            setViewVisibility(id,if(row.time.isEmpty()) View.GONE else View.VISIBLE)
+        palette.styleRow(this@entry, this, row, nativeText = text == null)
+        setViewVisibility(R.id.stripe, if (row.occurrence == null) View.GONE else View.VISIBLE)
     }
 }
 
@@ -231,18 +246,21 @@ class AgendaService : RemoteViewsService() {
         private var rows = listOf<Row>()
         private val id = intent.data!!.lastPathSegment!!.toInt()
         private var palette = WidgetTheme.SYSTEM
-        private lateinit var text: WidgetText
+        private var text: WidgetText? = null
         override fun onDataSetChanged() {
-            text = WidgetText(applicationContext, intent.getFloatExtra("widthDp", 250f))
+
             palette = applicationContext.widgetTheme(id)
             rows = applicationContext.loadRows(id)
+            val width = intent.getFloatExtra("widthDp", 250f)
+            text = if (width <= 0f || rows.needsCompactText()) null
+                   else WidgetText(applicationContext, width)
         }
         override fun getViewAt(position: Int) = rows.getOrNull(position)?.let {
             entry(it, palette, text, intent.getBooleanExtra("writable", false) && position >= rows.size - 2)
         }
         override fun getCount() = rows.size
         override fun getLoadingView(): RemoteViews? = null
-        override fun getViewTypeCount() = 1
+        override fun getViewTypeCount() = 2
         override fun getItemId(position: Int) = position.toLong()
         override fun hasStableIds() = false
         override fun onCreate() {}
