@@ -40,15 +40,15 @@ internal class WidgetText(context: Context, private val widthDp: Float) {
         // Round each margin separately, just as Android's XML inflater does.
         fun px(dp: Int) = (dp * metrics.density).roundToInt()
         val panel = if (Build.VERSION.SDK_INT < 31) 2 * px(6) else 0
-        val inset = panel + 2 * px(8) + px(5) + px(11) + px(10)
+        val inset = panel + 2 * px(8) + px(10) + if (row.occurrence != null) px(5) + px(11) else 0
         val width = ((widthDp * metrics.density).roundToInt() - inset).coerceAtLeast(1)
-        val wrapWidth = (width - px(reserveDp)).coerceAtLeast(1)
+        val wrapWidth = (width - px(reserveDp) - if (row.heading) 2 * px(12) else 0).coerceAtLeast(1)
         views.setContentDescription(R.id.line,
             listOf(row.time, row.title, row.range).filter { it.isNotBlank() }.joinToString(", "))
 
         // Bind all three slots on every reuse, including absent fields.
         fun field(id: Int, label: String, sp: Int, face: Typeface) {
-            val icon = if (label.isEmpty()) null else render(label, sp, face, width, wrapWidth)
+            val icon = if (label.isEmpty()) null else render(label, sp, face, width, wrapWidth, row.heading)
             views.setImageViewIcon(id, icon)
             views.setViewVisibility(id, if (icon == null) View.GONE else View.VISIBLE)
         }
@@ -57,7 +57,7 @@ internal class WidgetText(context: Context, private val widthDp: Float) {
         field(R.id.range, row.range, 14, regular)
     }
 
-    private fun render(text: String, sp: Int, font: Typeface, width: Int, wrapWidth: Int): Icon {
+    private fun render(text: String, sp: Int, font: Typeface, width: Int, wrapWidth: Int, heading: Boolean): Icon {
         val paint = TextPaint(Paint.ANTI_ALIAS_FLAG or Paint.SUBPIXEL_TEXT_FLAG).apply {
             typeface = font
             textSize = TypedValue.applyDimension(TypedValue.COMPLEX_UNIT_SP, sp.toFloat(), metrics)
@@ -71,7 +71,10 @@ internal class WidgetText(context: Context, private val widthDp: Float) {
             .build()
         // A data icon carries its own pixels across process boundaries instead
         // of referring to an index in the shared RemoteViews bitmap cache.
-        val bitmap = Bitmap.createBitmap(width, layout.height, Bitmap.Config.ARGB_8888)
+        val imageWidth = if (heading) {
+            kotlin.math.ceil(Layout.getDesiredWidth(text, paint)).toInt().coerceIn(1, wrapWidth)
+        } else width
+        val bitmap = Bitmap.createBitmap(imageWidth, layout.height, Bitmap.Config.ARGB_8888)
         return try {
             layout.draw(Canvas(bitmap))
             val output = ByteArrayOutputStream()

@@ -255,6 +255,17 @@ private fun Context.entry(row: Row, palette: WidgetTheme, text: WidgetText?, bes
             Position.LAST -> R.drawable.segment_last
         }
         setInt(R.id.segment, "setBackgroundResource", background)
+        // Reset the decoration too when a recycled heading becomes an event.
+        setInt(R.id.title, "setBackgroundResource", if (row.heading) palette.pill else 0)
+        val density = resources.displayMetrics.density
+        // Only event cards need the offset for the calendar stripe and text inset.
+        val event = row.occurrence != null
+        setViewPadding(R.id.segment_inset, if (event) (5 * density + .5f).toInt() else 0, 0, 0, 0)
+        setViewPadding(R.id.segment, if (event) (11 * density + .5f).toInt() else 0,
+            0, (10 * density + .5f).toInt(), 0)
+        val x = if (row.heading) (12 * density).toInt() else 0
+        val y = if (row.heading) (4 * density).toInt() else 0
+        setViewPadding(R.id.title, x, y, x, y)
         val reserve = if (besideButton && android.os.Build.VERSION.SDK_INT >= 31) 60 else 0
         if (text == null) {
             setViewPadding(R.id.details, 0, 0, (reserve * resources.displayMetrics.density).toInt(), 0)

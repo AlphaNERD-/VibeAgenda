@@ -12,20 +12,20 @@ import org.json.JSONObject
 
 internal enum class WidgetTheme(
     val panel: Int, val button: Int, val plus: Int,
-    val surface: Int, val group: Int, val accent: Int, val ink: Int
+    val pill: Int, val onGroup: Int, val accent: Int, val ink: Int
 ) {
     SYSTEM(R.drawable.panel, R.drawable.add_background, R.drawable.plus,
-        R.color.surface, R.color.group, R.color.accent, R.color.ink),
+        R.drawable.pill, R.color.on_group, R.color.accent, R.color.ink),
     LIGHT(R.drawable.panel_light, R.drawable.add_background_light, R.drawable.plus_light,
-        R.color.light_surface, R.color.light_group, R.color.light_accent, R.color.light_ink),
+        R.drawable.light_pill, R.color.light_on_group, R.color.light_accent, R.color.light_ink),
     DARK(R.drawable.panel_dark, R.drawable.add_background_dark, R.drawable.plus_dark,
-        R.color.dark_surface, R.color.dark_group, R.color.dark_accent, R.color.dark_ink),
+        R.drawable.dark_pill, R.color.dark_on_group, R.color.dark_accent, R.color.dark_ink),
     YOU_SYSTEM(R.drawable.you_panel, R.drawable.you_add_background, R.drawable.you_plus,
-        R.color.you_surface, R.color.you_group, R.color.you_accent, R.color.you_ink),
+        R.drawable.you_pill, R.color.you_on_group, R.color.you_accent, R.color.you_ink),
     YOU_LIGHT(R.drawable.you_panel_light, R.drawable.you_add_background_light, R.drawable.you_plus_light,
-        R.color.you_light_surface, R.color.you_light_group, R.color.you_light_accent, R.color.you_light_ink),
+        R.drawable.you_light_pill, R.color.you_light_on_group, R.color.you_light_accent, R.color.you_light_ink),
     YOU_DARK(R.drawable.you_panel_dark, R.drawable.you_add_background_dark, R.drawable.you_plus_dark,
-        R.color.you_dark_surface, R.color.you_dark_group, R.color.you_dark_accent, R.color.you_dark_ink);
+        R.drawable.you_dark_pill, R.color.you_dark_on_group, R.color.you_dark_accent, R.color.you_dark_ink);
 
     fun styleRow(context: Context, views: RemoteViews, row: Row, nativeText: Boolean) {
         // Keep resource IDs intact so the launcher can resolve night mode at inflation.
@@ -35,7 +35,7 @@ internal enum class WidgetTheme(
         }
         val method = if (nativeText) "setTextColor" else "setColorFilter"
         color(R.id.range, method, ink)
-        color(R.id.title, method, if (row.time.isEmpty()) accent else ink)
+        color(R.id.title, method, if (row.heading) onGroup else if (row.time.isEmpty()) accent else ink)
         color(R.id.time, method, accent)
     }
 }

@@ -17,7 +17,8 @@ internal data class Row(
     val color: Int = 0,
     val occurrence: Occurrence? = null,
     val range: String = "",
-    val position: Position = Position.SINGLE
+    val position: Position = Position.SINGLE,
+    val heading: Boolean = false
 )
 
 internal fun agendaRows(events: List<Map<String, Any>>, days: Int,
@@ -33,12 +34,12 @@ internal fun agendaRows(events: List<Map<String, Any>>, days: Int,
     repeat(days) { index ->
         val entries = byDay[iso.format(date.time)].orEmpty()
         if (entries.isNotEmpty()) {
-            add(Row((if (index == 0) "Heute · " else "") + label.format(date.time)))
+            add(Row((if (index == 0) "Heute · " else "") + label.format(date.time), heading = index != 0))
             val (multi, single) = entries.partition { it["from"] != it["to"] }
             for (group in listOf(multi, single)) {
                 if (group.isEmpty()) continue
                 val extended = group === multi
-                if (extended) add(Row("Mehrtägig"))
+                if (extended) add(Row("Mehrtägig", heading = true))
                 group.forEachIndexed { i, event ->
                     val range = if (!extended) "" else listOf("from", "to").joinToString(" – ") {
                         short.format(iso.parse(event[it].toString())!!)

@@ -9,4 +9,6 @@
  <color name="you_group">@color/you_dark_group</color>
  <color name="you_on_accent">@color/you_dark_on_accent</color>
  <color name="on_accent">@color/dark_on_accent</color>
+ <color name="on_group">@color/dark_on_group</color>
+ <color name="you_on_group">@color/you_dark_on_group</color>
 </resources>

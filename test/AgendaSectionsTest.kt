@@ -12,6 +12,8 @@ fun main() {
     val events = listOf(event("Vorbei", 1, 1), event("Reise", 1, 4), event("Heute", 2, 2),
         event("Kurs", 3, 5), event("Treffen", 4, 4), event("Danach", 6, 6), event("Später", 7, 7))
     val rows = agendaRows(events, 5, today)
+    check(rows.first().title.startsWith("Heute · ") && !rows.first().heading)
+    check(rows.drop(1).filter { it.occurrence == null }.all { it.heading })
     check(rows.filter { it.time.isNotEmpty() }.map { it.title } == listOf(
         "Reise", "Heute", "Kurs", "Treffen", "Danach"))
     check(rows.filter { it.range.isNotEmpty() }.map { it.range } ==
