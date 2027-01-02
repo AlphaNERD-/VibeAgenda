@@ -23,4 +23,30 @@ fun main() {
     check(rows.count { it.title == "Mehrtägig" } == 2)
     check(agendaRows(List(150) { event("Termin $it", 2, 2) }, 1, today).last().title == "Termin 149")
     check(agendaRows(emptyList(), 1, today).single().title == "Keine anstehenden Termine")
+
+    // Reproduce the long scroll from December 2026 into autumn 2027.
+    val start = Calendar.getInstance().apply { set(2026, Calendar.DECEMBER, 31) }
+    fun holiday(name: String, from: String, to: String = from) =
+        event(name, 1, 1) + mapOf("from" to from, "to" to to, "time" to "Ganztägig")
+    val holidays = List(150) { holiday("Termin $it", "2026-12-31") } + listOf(
+        holiday("Ferien", "2027-10-23", "2027-11-06"),
+        holiday("Reformationstag (§)", "2027-10-31"),
+        holiday("Allerheiligen (§)", "2027-11-01")
+    )
+    val tail = agendaRows(holidays, 365, start).takeLast(4)
+    check(tail[0].title.contains("31. Okt") && tail[0].time.isEmpty())
+    check(tail[1].title == "Reformationstag (§)" && tail[1].time == "Ganztägig")
+    check(tail[2].title.contains("1. Nov") && tail[2].time.isEmpty())
+    check(tail[3].title == "Allerheiligen (§)" && tail[3].time == "Ganztägig")
+
+    val dates = java.text.SimpleDateFormat("yyyy-MM-dd", java.util.Locale.ROOT)
+    val day = start.clone() as Calendar
+    val year = List(366) { i ->
+        holiday("Tag $i", dates.format(day.time)).also { day.add(Calendar.DATE, 1) }
+    }
+    val complete = agendaRows(year, 365, start)
+    check(complete.needsCompactText())
+    check(!complete.take(10).needsCompactText())
+    check(complete.mapNotNull { if (it.occurrence != null) it.title else null } ==
+        List(365) { "Tag $it" })
 }
