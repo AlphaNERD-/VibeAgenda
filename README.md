@@ -6,5 +6,10 @@ The project has been coded by ChatGPT Astra 6.3 and written in Dart and Flutter.
 
 <img width="96" height="96" alt="ic_launcher" src="https://github.com/user-attachments/assets/0bad0a9e-c501-4e6b-8186-142c94aea6b1" />
 
+### Download
+VibeAgenda is not distributed on Play Store. I don't think it will be anytime soon. You can install VibeAgenda manually or use this spiffy little button below to install the app using Obtainium/ObtainX:
+
+[<img height="128" src="https://github.com/ImranR98/Obtainium/blob/main/assets/graphics/badge_obtainium.png" />](obtainium://add?url=https://github.com/AlphaNERD-/VibeAgenda/)
+
 ### Build
 Since this project is small in scope and has not outside dependencies, all you need to do to build it is to follow the Flutter SDK setup instructions by Google or let your preferred LLM handle it.
