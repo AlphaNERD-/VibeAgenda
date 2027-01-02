@@ -1,6 +1,7 @@
 @file:Suppress("DEPRECATION")
 package com.example.ai_agenda_widget
 
+import android.app.AlarmManager
 import android.app.PendingIntent
 import android.appwidget.*
 import android.content.*
@@ -84,23 +85,65 @@ fun Context.agenda(config: JSONObject): List<Map<String, Any>> = buildList {
     }
 }
 
+private const val MIDNIGHT = "com.example.ai_agenda_widget.MIDNIGHT"
+
+private fun Context.agendaIds() = AppWidgetManager.getInstance(this)
+    .getAppWidgetIds(ComponentName(this, AgendaWidget::class.java))
+
+private fun Context.staleIds(): IntArray {
+    val day = dayKey()
+    val prefs = settings()
+    return agendaIds().filter {
+        prefs.contains(it.toString()) && prefs.getString("loadedDay$it", null) != day
+    }.toIntArray()
+}
+
+private fun Context.midnightIntent() = PendingIntent.getBroadcast(
+    this, 0, Intent(this, AgendaWidget::class.java).setAction(MIDNIGHT),
+    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT
+)
+
+internal fun Context.scheduleMidnight() {
+    getSystemService(AlarmManager::class.java)!!.setAndAllowWhileIdle(
+        AlarmManager.RTC_WAKEUP, nextMidnight(Calendar.getInstance()), midnightIntent()
+    )
+}
+
+internal fun Context.refreshStaleWidgets() {
+    val ids = staleIds()
+    if (ids.isNotEmpty()) sendBroadcast(Intent(this, AgendaWidget::class.java)
+        .setAction(AppWidgetManager.ACTION_APPWIDGET_UPDATE)
+        .putExtra(AppWidgetManager.EXTRA_APPWIDGET_IDS, ids))
+}
+
 class AgendaWidget : AppWidgetProvider() {
     override fun onReceive(context: Context, intent: Intent) {
-        if (intent.action == Intent.ACTION_MY_PACKAGE_REPLACED) {
-            val ids = AppWidgetManager.getInstance(context)
-                .getAppWidgetIds(ComponentName(context, AgendaWidget::class.java))
-            if (ids.isNotEmpty()) schedule(context, ids)
-        } else {
-            super.onReceive(context, intent)
+        when (intent.action) {
+            MIDNIGHT, Intent.ACTION_DATE_CHANGED, Intent.ACTION_BOOT_COMPLETED,
+            Intent.ACTION_TIME_CHANGED, Intent.ACTION_TIMEZONE_CHANGED,
+            Intent.ACTION_MY_PACKAGE_REPLACED -> {
+                val ids = context.agendaIds()
+                if (ids.isNotEmpty()) {
+                    context.scheduleMidnight()
+                    schedule(context, ids)
+                }
+            }
+            else -> super.onReceive(context, intent)
         }
     }
 
+    override fun onEnabled(context: Context) = context.scheduleMidnight()
+
+    override fun onDisabled(context: Context) {
+        context.getSystemService(AlarmManager::class.java)!!.cancel(context.midnightIntent())
+    }
+
     override fun onDeleted(context: Context, ids: IntArray) {
-        ids.forEach { context.settings().edit().remove(it.toString()).remove("section$it").apply() }
+        ids.forEach { context.settings().edit().remove(it.toString()).remove("section$it").remove("loadedDay$it").apply() }
     }
 
     override fun onUpdate(context: Context, manager: AppWidgetManager, ids: IntArray) {
-        schedule(context, ids)
+        schedule(context, (ids + context.staleIds()).distinct().toIntArray())
     }
 
     override fun onAppWidgetOptionsChanged(context: Context, manager: AppWidgetManager,
@@ -122,11 +165,15 @@ class AgendaWidget : AppWidgetProvider() {
     }
 }
 
-private fun Context.loadRows(id: Int): List<Row> {
+private fun Context.loadRows(id: Int, markLoaded: Boolean = false): List<Row> {
     return try {
         val config = JSONObject(settings().getString(id.toString(), null)
             ?: return listOf(Row("Bitte VibeAgenda einrichten")))
-        agendaRows(agenda(config), config.getInt("days"))
+        val today = Calendar.getInstance()
+        val rows = agendaRows(agenda(config), config.getInt("days"), today)
+        // The size probe also queries rows. Only the actual adapter counts as loaded.
+        if (markLoaded) settings().edit().putString("loadedDay$id", dayKey(today)).apply()
+        rows
     } catch (e: Exception) {
         android.util.Log.e("Agenda", "Calendar query failed", e)
         listOf(Row("Bitte VibeAgenda öffnen und Einstellungen prüfen"))
@@ -250,7 +297,7 @@ class AgendaService : RemoteViewsService() {
         override fun onDataSetChanged() {
 
             palette = applicationContext.widgetTheme(id)
-            rows = applicationContext.loadRows(id)
+            rows = applicationContext.loadRows(id, markLoaded = true)
             val width = intent.getFloatExtra("widthDp", 250f)
             text = if (width <= 0f || rows.needsCompactText()) null
                    else WidgetText(applicationContext, width)

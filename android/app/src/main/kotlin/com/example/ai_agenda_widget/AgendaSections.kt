@@ -62,3 +62,15 @@ internal fun agendaRows(events: List<Map<String, Any>>, days: Int,
 // Android can stop collecting RemoteViews once their combined parcel is full.
 // Switch the whole list together so typography stays consistent while scrolling.
 internal fun List<Row>.needsCompactText(): Boolean = size > 40
+
+// Advance the local date, including days that are 23 or 25 hours long.
+internal fun nextMidnight(now: Calendar): Long = (now.clone() as Calendar).apply {
+    add(Calendar.DATE, 1)
+    set(Calendar.HOUR_OF_DAY, 0)
+    set(Calendar.MINUTE, 0)
+    set(Calendar.SECOND, 0)
+    set(Calendar.MILLISECOND, 0)
+}.timeInMillis
+
+internal fun dayKey(now: Calendar = Calendar.getInstance()) =
+    "${now.timeZone.id}/${now.get(Calendar.YEAR)}/${now.get(Calendar.DAY_OF_YEAR)}"

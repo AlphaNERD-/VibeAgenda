@@ -18,6 +18,11 @@ class MainActivity : FlutterActivity() {
     private var export: String? = null
     private val permission = Manifest.permission.READ_CALENDAR
 
+    override fun onResume() {
+        super.onResume()
+        applicationContext.refreshStaleWidgets()
+    }
+
     override fun configureFlutterEngine(engine: FlutterEngine) {
         super.configureFlutterEngine(engine)
         // Android may still be binding the collection service after finish().

@@ -49,4 +49,19 @@ fun main() {
     check(!complete.take(10).needsCompactText())
     check(complete.mapNotNull { if (it.occurrence != null) it.title else null } ==
         List(365) { "Tag $it" })
+
+    val berlin = java.util.TimeZone.getTimeZone("Europe/Berlin")
+    fun midnight(month: Int, date: Int) = Calendar.getInstance(berlin).apply {
+        clear()
+        set(2027, month, date, 0, 0)
+    }
+    for ((day, hours) in listOf(midnight(Calendar.MARCH, 28) to 23,
+                               midnight(Calendar.OCTOBER, 31) to 25,
+                               midnight(Calendar.DECEMBER, 31) to 24)) {
+        val next = nextMidnight(day)
+        check(next - day.timeInMillis == hours * 3600000L)
+        val tomorrow = Calendar.getInstance(berlin).apply { timeInMillis = next }
+        check(dayKey(day) != dayKey(tomorrow))
+        check(tomorrow.get(Calendar.HOUR_OF_DAY) == 0)
+    }
 }
