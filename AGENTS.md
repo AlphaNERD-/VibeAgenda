@@ -14,6 +14,7 @@ VibeAgenda is an Android home-screen agenda widget with a Flutter companion Acti
 ## Settings and portability
 
 - Store the standalone Activity configuration and each widget configuration independently. Configure a widget when it is added. Saving an edit must refresh that instance immediately.
+- Every setting must be added for the Widget and the activity unless otherwise specified.
 - Require at least one calendar. Offer an integer slider from 1 to 365 days, including today, with single-day minus and plus buttons. Default to 7 days.
 - Keep brightness (`system`, `light`, `dark`) independent of Material You. Follow system brightness by default. Use the supplied blue palette unless Material You is enabled and available on Android 12 or later. Fixed brightness choices must survive system theme changes.
 - Import and export configuration via Android's document picker. Preserve version 1 JSON compatibility, including `days`, `ids`, `calendars`, `theme` and `materialYou`. Older files without appearance fields default to system brightness and Material You off.
